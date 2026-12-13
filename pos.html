@@ -4371,11 +4371,18 @@ function brFillSelect(id, cur) {
     if (w) w.style.display = BRV.multi || cur ? '' : 'none';
 }
 function brFormValue(id) { const el = document.getElementById(id); return BRV.multi && el ? el.value : undefined; }
-// ตัวเลือกช่าง: หลายสาขา = สาขานี้/ไม่ระบุสาขาก่อน ตามด้วยกลุ่ม "สาขาอื่น" (ยังเลือกได้ เผื่อช่างมาช่วยข้ามสาขา)
+// ตัวเลือกช่าง (หลายสาขา): มีคนลงเวลาเข้างานวันนี้ที่สาขานี้ = แสดงกลุ่ม "ลงเวลาวันนี้" ก่อน ที่เหลือไว้กลุ่ม "ยังไม่ลงเวลาวันนี้"
+// ยังไม่มีใครลงเวลา = สาขานี้/ไม่ระบุสาขาก่อน ตามด้วยกลุ่ม "สาขาอื่น" · ทุกคนยังเลือกได้ (เผื่อลืมลงเวลา/มาช่วยข้ามสาขา)
 function staffOptionsHtml(list, none) {
     const opt = s => { const name = typeof s === 'string' ? s : s.name; return `<option value="${name}">${name}</option>`; };
     let html = `<option value="-">${none}</option>`;
     if (!BRV.multi) return html + list.map(opt).join('');
+    const inNow = list.filter(s => s && s.inToday);
+    if (inNow.length) {
+        const rest = list.filter(s => inNow.indexOf(s) < 0);
+        return html + '<optgroup label="ลงเวลาวันนี้">' + inNow.map(opt).join('') + '</optgroup>'
+            + (rest.length ? '<optgroup label="ยังไม่ลงเวลาวันนี้">' + rest.map(opt).join('') + '</optgroup>' : '');
+    }
     const here = list.filter(s => typeof s === 'string' || brShow(s.branch, '')), other = list.filter(s => here.indexOf(s) < 0);
     return html + here.map(opt).join('') + (other.length ? '<optgroup label="สาขาอื่น">' + other.map(opt).join('') + '</optgroup>' : '');
 }
@@ -4962,6 +4969,7 @@ function doClock(type) {
                 h = '<i class="ti ti-logout ui-ti" aria-hidden="true"></i><span class="ui-emo">👋</span> <b>' + calEsc(r.name) + '</b> ออกงาน ' + calEsc(r.time) + ' น.<br><small>เข้างาน ' + calEsc(r.inTime || '-') + ' · ออกจากคิวรอบช่างแล้ว</small>';
             }
             box.innerHTML = h;
+            if (BRV.multi) google.script.run.withSuccessHandler(function (res) { const l = safeParse(res); if (Array.isArray(l) && l.length) { allStaffData = l; refreshStaffSelects(); } }).getStaffList(); // หลายสาขา: อัปเดตช่องเลือกช่างตามคนลงเวลา
             if (document.getElementById('attView').style.display === 'block') loadAttendance(true);
             if (document.getElementById('turnView').style.display === 'block') loadTurnBoard(true);
         }).withFailureHandler(function (e) {
