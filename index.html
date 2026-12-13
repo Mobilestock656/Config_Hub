@@ -204,6 +204,14 @@
         let windowOffset = 0; 
 
         function spawnWindow(url, title, key) {
+            // มือถือ/แท็บเล็ต: หน้า Google Apps Script เปิดในกรอบไม่ได้ ให้เปิดเป็นหน้าเต็มแทน
+            const ua = navigator.userAgent || '';
+            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            if (isMobile && /^https:\/\/script\.google\.com\//i.test(String(url))) {
+                const w = window.open(url, '_blank');
+                if (!w) window.location.href = url;
+                return;
+            }
             const winArea = document.getElementById('windowArea');
             const winId = 'win_' + Date.now();
             highestZIndex++;
