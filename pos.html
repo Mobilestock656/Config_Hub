@@ -14,6 +14,15 @@
   var shop = String(qs.get('shop') || '').toLowerCase();
   var dep = SHOPS[shop];
   var API = dep ? 'https://script.google.com/macros/s/' + dep + '/exec?kpos=1' : '';
+  // ติดตั้งเป็นแอป: ไฟล์ตั้งค่าแอปแยกต่อร้าน (pos-manifest-<ร้าน>.json)
+  if (dep) {
+    var hd = document.head || document.getElementsByTagName('head')[0];
+    var lk = function (rel, href) { var l = document.createElement('link'); l.rel = rel; l.href = href; hd.appendChild(l); };
+    lk('manifest', 'pos-manifest-' + shop + '.json');
+    lk('apple-touch-icon', 'pos-icon-192.png');
+    var mt = document.createElement('meta'); mt.name = 'theme-color'; mt.content = '#414D6E'; hd.appendChild(mt);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('pos-sw.js', { scope: './pos.html' }).catch(function () { });
+  }
   function post(fn, args) {
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
       .then(function (r) { if (!r.ok) throw new Error('เชื่อมต่อระบบไม่ได้ (' + r.status + ')'); return r.json(); })
