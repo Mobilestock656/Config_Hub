@@ -10,6 +10,7 @@
 (function () {
   var SHOPS = {
     test: 'AKfycbyGPXVsy9CGQOhBPdn2jzGhB19J-y_PWMLhnmjDJ7CB1AqSdm8TaPlgYavtqPIrkIhNsw',
+    test2: 'AKfycby4kp5EgcKS7JYYZIHQHIYk-QClZChWgClKE1sIJij4XW8ML1tS6tkoxuqzTuKjH_LDOw',
     mira: 'AKfycbypVL2niL1JPQ1MWADrAOiAn7S6Aie_YrHxxyMV1oBoS-72du2ijUb9oKDFxLB9s4A',
     james: 'AKfycbwJoso5JMwuAgPkA4ysmDqQGkODr3TxyUPNlFOUl4rh5JTFt_U98F6jw5vVYYuMJQrj',
     karita: 'AKfycbyqZwqotumdvkKmtJGJjOGCMap8QmtrUVCnjtUDdhhmOXVNbfKkS59WNpvFrXyi_PSw'
@@ -2331,6 +2332,10 @@
         .svm-new { background:var(--primary); color:#fff; border:none; border-radius:999px; padding:9px 14px; font-weight:600; font-size:0.85rem; white-space:nowrap; cursor:pointer; box-shadow:0 2px 6px rgba(0,121,107,.25); }
         .svm-new:hover { background:var(--primary-hover); }
         .svm-chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:4px; scrollbar-width:thin; }
+        .br-tog { display:inline-flex; border:1px solid #CBD5E1; border-radius:999px; overflow:hidden; flex:none; vertical-align:middle; }
+        .br-tog button { border:0; background:#fff; color:#475569; padding:4px 10px; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
+        .br-tog button.on { background:#2E3754; color:#fff; }
+        .br-badge { display:inline-block; background:#EEF2FF; color:#3730A3; border-radius:99px; padding:0 7px; font-size:0.68rem; margin-left:4px; vertical-align:middle; white-space:nowrap; }
         .svm-chip { flex:none; border:1px solid #CBD5E1; background:#fff; color:#475569; border-radius:999px; padding:4px 12px; font-size:0.78rem; cursor:pointer; white-space:nowrap; }
         .svm-chip.act { background:#E0F2F1; border-color:var(--primary); color:var(--primary); font-weight:600; }
         .svm-list { max-height:58vh; overflow:auto; padding-right:2px; }
@@ -2955,7 +2960,7 @@
    <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
     <span>เมนูสินค้าและบริการ</span>
     <div style="display: flex; gap: 5px;">
-        <input type="text" id="productSearchInput" placeholder="ค้นหาสินค้า หรือ บาร์โค้ด..." style="width: 250px; padding: 6px 12px; margin: 0; font-size: 0.9rem;" oninput="renderProducts()">
+        <input type="text" id="productSearchInput" placeholder="ค้นหาสินค้า หรือ บาร์โค้ด..." style="width: 250px; padding: 6px 12px; margin: 0; font-size: 0.9rem;" oninput="renderProducts()"><span id="brPosTog" style="margin-left:6px;"></span>
         <button class="btn-outline" style="padding: 6px 12px; margin: 0; font-size: 0.85rem;" onclick="document.getElementById('productSearchInput').value=''; renderProducts();">ล้าง</button>
         <button class="btn-outline btn-photo-mode" id="btnPhotoMode" style="padding: 6px 12px; margin: 0; font-size: 0.85rem;" onclick="togglePhotoMode()"><i class="ti ti-camera ui-ti" aria-hidden="true"></i><span class="ui-emo">📷</span> จัดการรูป</button>
     </div>
@@ -3307,7 +3312,7 @@
             <div style="display:flex; gap:16px; flex-wrap:wrap;">
                 <div style="flex:1 1 360px; min-width:280px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <b style="font-size:0.9rem;">รายการโปร</b>
+                        <b style="font-size:0.9rem;">รายการโปร <span id="promoBrTog"></span></b>
                         <button class="btn-outline" style="padding:4px 10px; font-size:0.8rem;" onclick="editPromo(null); document.getElementById('pm_name').focus();">+ โปรใหม่</button>
                     </div>
                     <div id="promoMgrList" style="max-height:60vh; overflow:auto;"></div>
@@ -3342,6 +3347,7 @@
                     <input type="number" id="pm_min" min="0" placeholder="0 = ไม่มีขั้นต่ำ">
                     <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; margin-top:8px;"><input type="checkbox" id="pm_member" style="width:auto; margin:0;"> เฉพาะสมาชิก</label>
                     <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; margin-top:4px;"><input type="checkbox" id="pm_active" style="width:auto; margin:0;" checked> เปิดใช้งาน</label>
+                    <div id="pm_branchWrap" style="display:none;"><label class="svm-l" for="pm_branch">สาขา</label><select id="pm_branch"></select></div>
                     <label style="font-size:0.8rem; font-weight:bold; display:block; margin-top:6px;">หมายเหตุ</label>
                     <input type="text" id="pm_note" placeholder="(ถ้ามี)">
                     <button class="btn-primary" id="pm_saveBtn" style="width:100%; margin-top:10px;" onclick="savePromoForm()">บันทึกโปร</button>
@@ -3374,6 +3380,7 @@
                             <div style="flex:1; min-width:0;"><label class="svm-l" for="sv_cat">หมวดหมู่</label><input type="text" id="sv_cat" list="sv_catList" placeholder="เลือกหรือพิมพ์ใหม่"><datalist id="sv_catList"></datalist></div>
                         </div>
                         <label class="svm-toggle"><div>เปิดใช้งาน<small>แสดงในเมนูคิดเงิน</small></div><span class="svm-sw"><input type="checkbox" id="sv_active" checked><i></i></span></label>
+                        <div id="sv_branchWrap" style="display:none;"><label class="svm-l" for="sv_branch">สาขา</label><select id="sv_branch"></select></div>
                         <label class="svm-l">รูป (ไม่บังคับ)</label>
                         <label class="svm-drop" for="sv_img">
                             <img id="sv_imgPrev" alt="" referrerpolicy="no-referrer" style="display:none;">
@@ -3562,6 +3569,7 @@
                         <input type="text" id="cp_expText" maxlength="60" placeholder="ภายใน 14 วันหลังกดรับ" style="margin-top:6px !important;">
                         <input type="date" id="cp_expDate" style="display:none; margin-top:6px !important;">
                         <label class="svm-toggle"><div>เปิดใช้งาน<small>ให้ลูกค้าเห็นและแลกได้</small></div><span class="svm-sw"><input type="checkbox" id="cp_active" checked><i></i></span></label>
+                        <div id="cp_branchWrap" style="display:none;"><label class="svm-l" for="cp_branch">สาขา</label><select id="cp_branch"></select></div>
                         <label class="svm-l">รูป (ไม่บังคับ)</label>
                         <label class="svm-drop" for="cp_img">
                             <img id="cp_imgPrev" alt="" referrerpolicy="no-referrer" style="display:none;">
@@ -4338,6 +4346,57 @@ else
     watchNavHeight();
 let currentReportType = 'daily';
 let allStaffData = []; // [{name, role, pin}, ...]
+// 🏬 หลายสาขา: แท็ก "สาขา" ของบริการ/คอร์ส/โปร/คูปอง/พนักงาน/ลูกค้า (ว่าง = ทุกสาขา)
+// ร้านเดียว (BRV.multi = false) → ไม่แสดงตัวกรอง/ช่องสาขา ทำงานเหมือนเดิมทุกอย่าง
+let BRV = { multi: false, self: '', names: [] }, BR_ALL = {};
+function brShow(tag, key) { tag = String(tag || '').trim(); return !BRV.multi || !tag || tag === BRV.self || !!BR_ALL[key]; }
+function brBadge(tag) { tag = String(tag || '').trim(); return BRV.multi && tag ? '<span class="br-badge">' + calEsc(tag) + '</span>' : ''; }
+function brToggle(key, fn) {
+    if (!BRV.multi) return '';
+    const all = !!BR_ALL[key];
+    return '<span class="br-tog" role="group" aria-label="แสดงรายการของสาขา"><button type="button" class="' + (all ? '' : 'on') + '" onclick="brSet(\'' + key + '\',0,\'' + fn + '\')">สาขานี้</button>'
+        + '<button type="button" class="' + (all ? 'on' : '') + '" onclick="brSet(\'' + key + '\',1,\'' + fn + '\')">ทุกสาขา</button></span>';
+}
+function brSet(key, v, fn) { BR_ALL[key] = !!v; if (typeof window[fn] === 'function') window[fn](); }
+// ช่องเลือกสาขาในฟอร์ม (id ของ select, ค่าปัจจุบัน) · ซ่อนทั้งกล่องเมื่อร้านเดียว
+function brFillSelect(id, cur) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    cur = String(cur || '').trim();
+    const opts = BRV.names.slice();
+    if (cur && opts.indexOf(cur) < 0) opts.push(cur);
+    el.innerHTML = '<option value="">ทุกสาขา</option>' + opts.map(n => '<option value="' + calEsc(n) + '">' + calEsc(n) + '</option>').join('');
+    el.value = cur;
+    const w = document.getElementById(id + 'Wrap');
+    if (w) w.style.display = BRV.multi || cur ? '' : 'none';
+}
+function brFormValue(id) { const el = document.getElementById(id); return BRV.multi && el ? el.value : undefined; }
+// ตัวเลือกช่าง: หลายสาขา = สาขานี้/ไม่ระบุสาขาก่อน ตามด้วยกลุ่ม "สาขาอื่น" (ยังเลือกได้ เผื่อช่างมาช่วยข้ามสาขา)
+function staffOptionsHtml(list, none) {
+    const opt = s => { const name = typeof s === 'string' ? s : s.name; return `<option value="${name}">${name}</option>`; };
+    let html = `<option value="-">${none}</option>`;
+    if (!BRV.multi) return html + list.map(opt).join('');
+    const here = list.filter(s => typeof s === 'string' || brShow(s.branch, '')), other = list.filter(s => here.indexOf(s) < 0);
+    return html + here.map(opt).join('') + (other.length ? '<optgroup label="สาขาอื่น">' + other.map(opt).join('') + '</optgroup>' : '');
+}
+function refreshStaffSelects() {
+    [['stylistSelect', '-- ไม่ระบุ --'], ['assistantSelect', '-- ไม่มี --'], ['scanStaffSelect', '-- ไม่ระบุ --']].forEach(([id, none]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const keep = el.value;
+        el.innerHTML = staffOptionsHtml(allStaffData, none);
+        if (keep && [...el.options].some(o => o.value === keep)) el.value = keep;
+    });
+}
+function loadBranchView() {
+    google.script.run.withSuccessHandler(function (res) {
+        const r = safeParse(res);
+        if (!r || !r.ok || !r.multi) return;
+        BRV = { multi: true, self: String(r.self || ''), names: Array.isArray(r.names) ? r.names : [] };
+        renderProducts();
+        if (allStaffData.length) refreshStaffSelects();
+    }).getBranchView();
+}
 let currentPayrollStaff = null; // เก็บข้อมูลพนักงานที่ login เข้าดู payroll
 let currentCustomerPoints = 0;
 let usedPoints = 0;
@@ -4610,15 +4669,11 @@ function startApp() {
         toggleCashCalc();
     google.script.run.withSuccessHandler(function (res) {
         allStaffData = safeParse(res) || [];
-        let options = '<option value="-">-- ไม่ระบุ --</option>';
-        allStaffData.forEach(staff => {
-            let name = typeof staff === 'string' ? staff : staff.name;
-            options += `<option value="${name}">${name}</option>`;
-        });
-        document.getElementById('stylistSelect').innerHTML = options;
-        document.getElementById('assistantSelect').innerHTML = options.replace('-- ไม่ระบุ --', '-- ไม่มี --');
-        document.getElementById('scanStaffSelect').innerHTML = options;
+        document.getElementById('stylistSelect').innerHTML = staffOptionsHtml(allStaffData, '-- ไม่ระบุ --');
+        document.getElementById('assistantSelect').innerHTML = staffOptionsHtml(allStaffData, '-- ไม่มี --');
+        document.getElementById('scanStaffSelect').innerHTML = staffOptionsHtml(allStaffData, '-- ไม่ระบุ --');
     }).getStaffList();
+    loadBranchView();
     let now = new Date();
     let yyyy = now.getFullYear();
     let mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -5810,9 +5865,13 @@ function renderProducts() {
     const catOrder = [];
     // ค้นหา = หาจากทุกหมวดในแท็บ / แท็บ "ทั้งหมด" และ "คอร์ส" ไม่แยกหมวด
     const useCats = searchTerm === '' && ['service', 'product', 'internal'].indexOf(currentFilter) >= 0;
+    const brTog = document.getElementById('brPosTog');
+    if (brTog) brTog.innerHTML = brToggle('pos', 'renderProducts');
     if (useCats) {
         stockData.forEach(p => {
             if (p.qty <= 0 && !p.isService && !photoMode)
+                return;
+            if (!brShow(p.branch, 'pos'))
                 return;
             if (itemKind(p) !== currentFilter)
                 return;
@@ -5830,6 +5889,8 @@ function renderProducts() {
         currentCat = '';
     stockData.forEach(p => {
         if (p.qty <= 0 && !p.isService && !photoMode)
+            return;
+        if (!brShow(p.branch, 'pos'))
             return;
         if (searchTerm !== "") {
             let pName = String(p.name).toLowerCase();
@@ -5864,6 +5925,8 @@ function renderProducts() {
                 </div>`;
     });
     courseMenu.forEach((c, idx) => {
+        if (!brShow(c.branch, 'pos'))
+            return;
         if (searchTerm !== "" && !String(c.name).toLowerCase().includes(searchTerm) && !String(c.id).toLowerCase().includes(searchTerm))
             return;
         counts.course++;
@@ -6316,7 +6379,7 @@ function searchCustomer() {
             document.getElementById('memberInfo').innerHTML = `
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <div style="flex:1; padding-right:10px;">
-                            <b style="color:var(--secondary); font-size:1.05rem;">${res.member.name} (${res.member.nickname})</b>${dobHtml}<br>
+                            <b style="color:var(--secondary); font-size:1.05rem;">${res.member.name} (${res.member.nickname})</b>${brBadge(res.member.branch)}${dobHtml}<br>
                             <span style="color:var(--text-light); font-size:0.85rem;">สภาพผม: ${res.member.condition}</span><br>
                             <div style="margin-top: 4px; margin-bottom: 4px;">${tagHtml}</div> <span style="color:#00796B; font-size:0.85rem; font-weight:bold;">แต้มสะสม: ${currentCustomerPoints.toLocaleString()} แต้ม</span>
                             ${statsHtml}
@@ -6770,7 +6833,7 @@ function openPromoPicker() {
 
 function renderPromoPicker() {
     const box = document.getElementById('promoPickList');
-    const list = promoData.filter(p => p.active && promoInDate(p));
+    const list = promoData.filter(p => p.active && promoInDate(p) && brShow(p.branch, ''));
     if (!list.length) {
         box.innerHTML = '<div style="padding:20px; text-align:center; color:#64748B;">วันนี้ยังไม่มีโปรที่เปิดใช้งาน<br><small>ตั้งโปรได้ที่ปุ่ม <i class="ti ti-tag ui-ti" aria-hidden="true"></i><span class="ui-emo">🏷️</span> โปรโมชั่น ด้านบน</small></div>';
         return;
@@ -6867,7 +6930,8 @@ function renderServiceManager() {
     if (svmCat && !cats.includes(svmCat)) svmCat = '';
     document.getElementById('svmChips').innerHTML = ['', ...cats].map(c => '<button type="button" class="svm-chip' + (c === svmCat ? ' act' : '') + '" onclick="svmSetCat(\'' + escJs(c) + '\')">' + (c ? calEsc(c) : 'ทั้งหมด') + '</button>').join('');
     const q = document.getElementById('svm_q').value.trim().toLowerCase();
-    const list = svmData.filter(x => (!svmCat || (x.category || 'ไม่มีหมวด') === svmCat) && (!q || (x.code + ' ' + x.name + ' ' + x.category).toLowerCase().includes(q)));
+    document.getElementById('svmChips').insertAdjacentHTML('afterbegin', brToggle('svm', 'renderServiceManager'));
+    const list = svmData.filter(x => brShow(x.branch, 'svm') && (!svmCat || (x.category || 'ไม่มีหมวด') === svmCat) && (!q || (x.code + ' ' + x.name + ' ' + x.category).toLowerCase().includes(q)));
     if (!list.length) {
         box.innerHTML = '<div style="padding:28px 12px; text-align:center; color:#64748B; border:1px dashed #CBD5E1; border-radius:12px;">' + (svmData.length ? '<i class="ti ti-search ui-ti" aria-hidden="true"></i><span class="ui-emo">🔍</span> ไม่พบบริการที่ค้นหา' : '<i class="ti ti-scissors ui-ti" aria-hidden="true"></i><span class="ui-emo">✂️</span> ยังไม่มีบริการ กด "+ บริการใหม่"') + '</div>';
         return;
@@ -6878,7 +6942,7 @@ function renderServiceManager() {
         + groups[cat].map(x => '<div class="svm-item' + (x.active ? '' : ' off') + (x.code === svmSel ? ' sel' : '') + '" onclick="editService(\'' + escJs(x.code) + '\'); svmFocusForm();">'
             + (x.img ? '<img class="svm-th" src="' + calEsc(x.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">'
                 : '<div class="svm-ph" style="background:' + (x.active ? svmColor(x.category) : '#CBD5E1') + ';">' + calEsc(String(x.name || '?').trim().charAt(0)) + '</div>')
-            + '<div class="svm-mid"><div class="svm-nm">' + calEsc(x.name) + (x.active ? '' : '<span class="svm-badge">ปิดใช้งาน</span>') + '</div>'
+            + '<div class="svm-mid"><div class="svm-nm">' + calEsc(x.name) + (x.active ? '' : '<span class="svm-badge">ปิดใช้งาน</span>') + brBadge(x.branch) + '</div>'
             + '<div class="svm-cd">' + calEsc(x.code) + '</div></div>'
             + '<div class="svm-pr">' + Number(x.price).toLocaleString('th-TH') + '<small>บาท</small></div>'
             + '</div>').join('')).join('');
@@ -6899,6 +6963,7 @@ function editService(code) {
     document.getElementById('sv_price').value = x ? x.price : '';
     document.getElementById('sv_cat').value = x ? x.category : '';
     document.getElementById('sv_active').checked = x ? !!x.active : true;
+    brFillSelect('sv_branch', x ? x.branch : '');
     document.getElementById('sv_delBtn').style.display = x ? '' : 'none';
     svImgData = '';
     document.getElementById('sv_img').value = '';
@@ -6952,7 +7017,7 @@ function deleteServiceForm() {
 }
 function saveServiceForm() {
     const v = id => document.getElementById(id).value;
-    const data = { code: v('sv_code'), name: v('sv_name').trim(), price: v('sv_price'), category: v('sv_cat').trim(), active: document.getElementById('sv_active').checked };
+    const data = { code: v('sv_code'), name: v('sv_name').trim(), price: v('sv_price'), category: v('sv_cat').trim(), active: document.getElementById('sv_active').checked, branch: brFormValue('sv_branch') };
     if (!data.name) return alert("กรุณาใส่ชื่อบริการ");
     if (v('sv_price') === '' || isNaN(parseFloat(data.price)) || parseFloat(data.price) < 0) return alert("กรุณาใส่ราคา (ตัวเลข 0 ขึ้นไป)");
     if (!data.category) return alert("กรุณาใส่หมวดหมู่");
@@ -7058,7 +7123,8 @@ function renderStaffManager() {
     document.getElementById('stmChips').innerHTML = [['', 'ทั้งหมด'], ['ช่าง', 'ช่าง'], ['ผู้ช่วย', 'ผู้ช่วย'], ['mgr', 'ผู้จัดการ'], ['out', 'ลาออก/พักงาน']].map(c => '<button type="button" class="svm-chip' + (c[0] === stmFilter ? ' act' : '') + '" onclick="stmSetFilter(\'' + c[0] + '\')">' + c[1] + '</button>').join('');
     const q = document.getElementById('stm_q').value.trim().toLowerCase();
     const gone = x => x.status === 'ลาออก' || x.status === 'พักงาน';
-    const list = stmData.filter(x => (!stmFilter || (stmFilter === 'mgr' ? STM_MGR_RE.test(x.role) : (stmFilter === 'out' ? gone(x) : stmKind(x.name) === stmFilter)))
+    document.getElementById('stmChips').insertAdjacentHTML('afterbegin', brToggle('stm', 'renderStaffManager'));
+    const list = stmData.filter(x => brShow(x.homeBranch, 'stm') && (!stmFilter || (stmFilter === 'mgr' ? STM_MGR_RE.test(x.role) : (stmFilter === 'out' ? gone(x) : stmKind(x.name) === stmFilter)))
         && (!q || (x.name + ' ' + (x.position || '') + ' ' + (x.status || '')).toLowerCase().includes(q)))
         .sort((a, b) => (gone(a) ? 1 : 0) - (gone(b) ? 1 : 0));
     const stCls = { 'ทดลองงาน': 'stm-y', 'พักงาน': 'stm-n', 'ลาออก': 'stm-r' };
@@ -7072,7 +7138,7 @@ function renderStaffManager() {
         return '<div class="svm-item' + (gone(x) ? ' off' : '') + (x.row === stmSel ? ' sel' : '') + '" data-row="' + x.row + '" onclick="editStaff(' + x.row + '); stmFocusForm();">'
             + (x.img ? '<img class="stm-av" src="' + calEsc(x.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">'
                 : '<div class="svm-ph" style="border-radius:50%; background:' + svmColor(x.name) + ';">' + calEsc(ini) + '</div>')
-            + '<div class="svm-mid"><div class="svm-nm">' + calEsc(x.name) + (x.top ? '<span class="svm-badge stm-mgr">สิทธิ์สูงสุด</span>' : STM_MGR_RE.test(x.role) ? '<span class="svm-badge stm-mgr">ผู้จัดการ</span>' : '') + (x.status && x.status !== 'ทำงานอยู่' ? '<span class="svm-badge ' + (stCls[x.status] || '') + '">' + calEsc(x.status) + '</span>' : '') + '</div>'
+            + '<div class="svm-mid"><div class="svm-nm">' + calEsc(x.name) + brBadge(x.homeBranch) + (x.top ? '<span class="svm-badge stm-mgr">สิทธิ์สูงสุด</span>' : STM_MGR_RE.test(x.role) ? '<span class="svm-badge stm-mgr">ผู้จัดการ</span>' : '') + (x.status && x.status !== 'ทำงานอยู่' ? '<span class="svm-badge ' + (stCls[x.status] || '') + '">' + calEsc(x.status) + '</span>' : '') + '</div>'
             + '<div class="stm-pos">' + calEsc(x.position || stmKind(x.name)) + (off ? ' · <span style="color:#B91C1C;">หยุด ' + calEsc(off) + '</span>' : '') + '</div></div>'
             + '<div class="svm-pr">' + (x.salary ? calEsc(x.salary) : '-') + '<small>เงินเดือน</small></div>'
             + '</div>';
@@ -7538,7 +7604,8 @@ function renderCouponManager() {
         + '<div class="svm-stat on"><b>' + on + '</b><span>เปิดใช้</span></div>'
         + '<div class="svm-stat"><b style="color:#0369A1;">' + hold + '</b><span>ลูกค้าถือ (ยังไม่ใช้)</span></div>';
     const q = document.getElementById('cpm_q').value.trim().toLowerCase();
-    const list = cpmData.filter(x => !q || (x.code + ' ' + x.title + ' ' + x.desc).toLowerCase().includes(q));
+    document.getElementById('cpmStats').insertAdjacentHTML('beforeend', brToggle('cpm', 'renderCouponManager'));
+    const list = cpmData.filter(x => brShow(x.branch, 'cpm') && (!q || (x.code + ' ' + x.title + ' ' + x.desc).toLowerCase().includes(q)));
     if (!list.length) {
         box.innerHTML = '<div style="padding:28px 12px; text-align:center; color:#64748B; border:1px dashed #CBD5E1; border-radius:12px;">' + (cpmData.length ? '<i class="ti ti-search ui-ti" aria-hidden="true"></i><span class="ui-emo">🔍</span> ไม่พบคูปองที่ค้นหา' : '<i class="ti ti-ticket ui-ti" aria-hidden="true"></i><span class="ui-emo">🎟️</span> ยังไม่มีคูปอง กด "+ คูปองใหม่"') + '</div>';
         return;
@@ -7546,7 +7613,7 @@ function renderCouponManager() {
     box.innerHTML = list.map(x => '<div class="svm-item' + (x.active ? '' : ' off') + (x.code === cpmSel ? ' sel' : '') + '" data-code="' + calEsc(x.code) + '" onclick="editCouponPos(\'' + escJs(x.code) + '\'); cpmFocusForm();">'
         + (x.img ? '<img class="svm-th" src="' + calEsc(x.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">'
             : '<div class="svm-ph" style="background:' + (x.active ? '#F59E0B' : '#CBD5E1') + ';"><i class="ti ti-ticket ui-ti" aria-hidden="true"></i><span class="ui-emo">🎟️</span></div>')
-        + '<div class="svm-mid"><div class="svm-nm">' + calEsc(x.title) + (x.active ? '' : '<span class="svm-badge">ปิดใช้งาน</span>') + '</div>'
+        + '<div class="svm-mid"><div class="svm-nm">' + calEsc(x.title) + (x.active ? '' : '<span class="svm-badge">ปิดใช้งาน</span>') + brBadge(x.branch) + '</div>'
         + '<div class="svm-cd">' + calEsc(x.code) + (x.exp ? ' · ' + calEsc(x.exp) : '') + '</div>'
         + '<div style="margin-top:3px;"><span class="cpm-tag cpm-pt">' + (x.points === '' ? '-' : Number(x.points).toLocaleString('th-TH')) + ' แต้ม</span>'
         + (x.limit !== '' ? '<span class="cpm-tag" style="background:#F1F5F9; color:#475569;">สิทธิ์ ' + calEsc(x.limit) + '</span>' : '')
@@ -7595,6 +7662,7 @@ function editCouponPos(code) {
     document.getElementById('cp_expText').value = x && !iso ? x.exp : '';
     cpExpTypeChanged();
     document.getElementById('cp_active').checked = x ? !!x.active : true;
+    brFillSelect('cp_branch', x ? x.branch : '');
     document.getElementById('cp_delBtn').style.display = x ? '' : 'none';
     cpImgData = '';
     document.getElementById('cp_img').value = '';
@@ -7700,17 +7768,19 @@ function openPromoManager() {
 
 function renderPromoManager() {
     const box = document.getElementById('promoMgrList');
+    const pTog = document.getElementById('promoBrTog');
+    if (pTog) pTog.innerHTML = brToggle('promo', 'renderPromoManager');
     if (!promoData.length) {
         box.innerHTML = '<div style="padding:20px; text-align:center; color:#64748B; border:1px dashed #E2E8F0; border-radius:10px;">ยังไม่มีโปร กด "+ โปรใหม่"</div>';
         return;
     }
-    box.innerHTML = promoData.slice().reverse().map(p => {
+    box.innerHTML = promoData.filter(p => brShow(p.branch, 'promo')).reverse().map(p => {
         const live = p.active && promoInDate(p);
         const badge = !p.active ? '<span style="background:#F1F5F9; color:#64748B; padding:1px 8px; border-radius:99px; font-size:0.72rem;">ปิดใช้งาน</span>'
             : (live ? '<span style="background:#DCFCE7; color:#166534; padding:1px 8px; border-radius:99px; font-size:0.72rem;">ใช้ได้วันนี้</span>'
                 : '<span style="background:#FEF3C7; color:#92400E; padding:1px 8px; border-radius:99px; font-size:0.72rem;">นอกช่วงวันที่</span>');
         return '<div style="border:1px solid #E2E8F0; border-radius:10px; padding:10px 12px; margin-bottom:8px; cursor:pointer; background:#fff;" onclick="editPromo(\'' + escJs(p.id) + '\')">'
-            + '<div style="display:flex; justify-content:space-between; gap:8px;"><b>' + calEsc(p.name) + '</b>' + badge + '</div>'
+            + '<div style="display:flex; justify-content:space-between; gap:8px;"><b>' + calEsc(p.name) + brBadge(p.branch) + '</b>' + badge + '</div>'
             + '<div style="font-size:0.78rem; color:#64748B; margin-top:2px;">' + calEsc(p.id) + ' · ลด ' + calEsc(promoUnitText(p)) + ' · ' + calEsc(promoScopeText(p))
             + (p.minSpend > 0 ? ' · ขั้นต่ำ ' + Number(p.minSpend).toLocaleString() : '') + (p.memberOnly ? ' · เฉพาะสมาชิก' : '')
             + ' · ' + (p.start || p.end ? calEsc((p.start || '…') + ' ถึง ' + (p.end || '…')) : 'ไม่จำกัดวัน') + '</div></div>';
@@ -7748,6 +7818,7 @@ function editPromo(id) {
     document.getElementById('pm_min').value = p && p.minSpend ? p.minSpend : '';
     document.getElementById('pm_member').checked = p ? !!p.memberOnly : false;
     document.getElementById('pm_active').checked = p ? !!p.active : true;
+    brFillSelect('pm_branch', p ? p.branch : '');
     document.getElementById('pm_note').value = p ? (p.note || '') : '';
     pmScopeChanged();
 }
@@ -7758,7 +7829,7 @@ function savePromoForm() {
         id: v('pm_id'), name: promoCleanName(v('pm_name')), value: parseFloat(v('pm_value')) || 0, unit: v('pm_unit'),
         scope: v('pm_scope'), targets: v('pm_targets'), start: v('pm_start'), end: v('pm_end'),
         minSpend: parseFloat(v('pm_min')) || 0, memberOnly: document.getElementById('pm_member').checked,
-        active: document.getElementById('pm_active').checked, note: v('pm_note')
+        active: document.getElementById('pm_active').checked, note: v('pm_note'), branch: brFormValue('pm_branch')
     };
     if (!data.name)
         return alert("กรุณาใส่ชื่อโปร");
@@ -13256,18 +13327,7 @@ function refreshAllData() {
         const list = safeParse(res);
         if (Array.isArray(list) && list.length) {
             allStaffData = list;
-            let options = '<option value="-">-- ไม่ระบุ --</option>';
-            list.forEach(staff => {
-                const name = typeof staff === 'string' ? staff : staff.name;
-                options += `<option value="${name}">${name}</option>`;
-            });
-            [['stylistSelect', options], ['assistantSelect', options.replace('-- ไม่ระบุ --', '-- ไม่มี --')], ['scanStaffSelect', options]].forEach(([id, html]) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const keep = el.value;
-                el.innerHTML = html;
-                if (keep && [...el.options].some(o => o.value === keep)) el.value = keep;
-            });
+            refreshStaffSelects();
         }
         done();
     }).withFailureHandler(done).getStaffList();
