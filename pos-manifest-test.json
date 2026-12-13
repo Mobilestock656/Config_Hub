@@ -1,0 +1,18 @@
+{
+  "id": "pos.html?shop=test",
+  "name": "KORI POS (ร้านทดสอบ)",
+  "short_name": "POS ทดสอบ",
+  "description": "ระบบคิดเงินหน้าร้าน KORI POS",
+  "lang": "th",
+  "start_url": "pos.html?shop=test",
+  "scope": "pos.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2E3754",
+  "theme_color": "#414D6E",
+  "icons": [
+    { "src": "pos-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "pos-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "pos-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
