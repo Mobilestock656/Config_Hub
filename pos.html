@@ -13,7 +13,8 @@
     test2: 'AKfycby4kp5EgcKS7JYYZIHQHIYk-QClZChWgClKE1sIJij4XW8ML1tS6tkoxuqzTuKjH_LDOw',
     mira: 'AKfycbypVL2niL1JPQ1MWADrAOiAn7S6Aie_YrHxxyMV1oBoS-72du2ijUb9oKDFxLB9s4A',
     james: 'AKfycbwJoso5JMwuAgPkA4ysmDqQGkODr3TxyUPNlFOUl4rh5JTFt_U98F6jw5vVYYuMJQrj',
-    karita: 'AKfycbyqZwqotumdvkKmtJGJjOGCMap8QmtrUVCnjtUDdhhmOXVNbfKkS59WNpvFrXyi_PSw'
+    karita: 'AKfycbyqZwqotumdvkKmtJGJjOGCMap8QmtrUVCnjtUDdhhmOXVNbfKkS59WNpvFrXyi_PSw',
+    lebelle: 'AKfycbxaULrkvw_2vur22guEPfi8zGCs1iJG2Wmi3vat5FaimnY9RoHIGB9AW-GsHEobMgOjLg'
   };
   var qs = new URLSearchParams(location.search);
   var shop = String(qs.get('shop') || '').toLowerCase();
@@ -5770,7 +5771,8 @@ function setFilter(filterType, btnElement) {
 // 🎨 ประเภทของรายการ (ใช้ทั้งสีการ์ด แท็บ และตะกร้า)
 function itemKind(p) {
     let cat = String(p.category || "").toLowerCase();
-    let isInternal = cat.includes('เบิก') || cat.includes('หลังร้าน') || cat.includes('ใช้ในร้าน');
+    // ตั้งทั้ง "เบิกใช้" และ "สินค้าขาย" = ขายหน้า POS ตามราคา (เบิกใช้ไปทำที่หน้าสต๊อก)
+    let isInternal = (cat.includes('เบิก') || cat.includes('หลังร้าน') || cat.includes('ใช้ในร้าน')) && !cat.includes('ขาย');
     let isSellingProduct = cat.includes('สินค้า') || cat === 'ขายสินค้า';
     if (p.isService && !isSellingProduct)
         return 'service';
