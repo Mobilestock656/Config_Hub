@@ -2554,6 +2554,10 @@
         .stm-days { display:flex; gap:5px; flex-wrap:wrap; }
         .stm-day { border:1px solid #CBD5E1; background:#fff; border-radius:999px; padding:5px 11px; font-size:0.78rem; cursor:pointer; color:#475569; font-family:inherit; }
         .stm-day.on { background:#FEE2E2; border-color:#F87171; color:#B91C1C; font-weight:600; }
+        .stm-perms .pg { font-size:0.72rem; font-weight:700; color:#475569; margin:6px 0 2px; }
+        .stm-perms label { display:flex; align-items:center; gap:8px; font-size:0.85rem; padding:4px 2px; cursor:pointer; }
+        .stm-perms input { width:18px; height:18px; flex:0 0 18px; margin:0; }
+        .stm-perms input:disabled + span { color:#94A3B8; }
         .stm-warn { font-size:0.72rem; color:#B45309; background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:5px 8px; margin-top:6px; }
         .stm-more { margin-top:12px; border:1px solid #E2E8F0; border-radius:10px; padding:8px 10px; }
         .stm-more summary { cursor:pointer; font-size:0.8rem; font-weight:600; color:#475569; }
@@ -2664,9 +2668,9 @@
                 <span id="bookingBadge" class="nav-badge" style="display:none;">0</span>
             </button>
             <button data-s="บิลเก่า" class="btn-outline nav-g-sales" onclick="openBillHistoryModal()"><i class="ti ti-receipt ui-ti" aria-hidden="true"></i><span class="ui-emo">🧾</span> บิลย้อนหลัง</button>
-            <button data-s="โปรฯ" class="btn-outline nav-g-sales" onclick="requireManagerPin(function(){ openPromoManager(); })"><i class="ti ti-discount ui-ti" aria-hidden="true"></i><span class="ui-emo">🏷️</span> โปรโมชั่น</button>
-            <button data-s="บริการ" class="btn-outline nav-g-sales" onclick="requireManagerPin(function(){ openServiceManager(); })"><i class="ti ti-scissors ui-ti" aria-hidden="true"></i><span class="ui-emo">✂️</span> จัดการบริการ</button>
-            <button data-s="คูปอง" class="btn-outline nav-g-sales" onclick="requireManagerPin(function(){ openCouponManager(); })"><i class="ti ti-ticket ui-ti" aria-hidden="true"></i><span class="ui-emo">🎟️</span> จัดการคูปอง</button>
+            <button data-s="โปรฯ" class="btn-outline nav-g-sales" onclick="requirePermPin('promo', function(){ openPromoManager(); })"><i class="ti ti-discount ui-ti" aria-hidden="true"></i><span class="ui-emo">🏷️</span> โปรโมชั่น</button>
+            <button data-s="บริการ" class="btn-outline nav-g-sales" onclick="requirePermPin('services', function(){ openServiceManager(); })"><i class="ti ti-scissors ui-ti" aria-hidden="true"></i><span class="ui-emo">✂️</span> จัดการบริการ</button>
+            <button data-s="คูปอง" class="btn-outline nav-g-sales" onclick="requirePermPin('coupon', function(){ openCouponManager(); })"><i class="ti ti-ticket ui-ti" aria-hidden="true"></i><span class="ui-emo">🎟️</span> จัดการคูปอง</button>
             <button data-s="ยกเลิกบิล" class="btn-outline nav-g-danger" onclick="openCancelModal()"><i class="ti ti-receipt-off ui-ti" aria-hidden="true"></i><span class="ui-emo">✖</span> ยกเลิกบิล</button>
             </div>
             
@@ -2678,18 +2682,18 @@
             
             <span class="nav-sep"></span>
             <div class="nav-group" data-title="การเงิน">
-            <button data-feat="exec" data-s="บอร์ดบริหาร การตลาด MKT ลูกค้า" class="btn-outline nav-g-money" onclick="requireTopPin(function(){ openExecBoard(); })"><i class="ti ti-presentation-analytics ui-ti" aria-hidden="true"></i><span class="ui-emo">📈</span> บอร์ดบริหาร / การตลาด</button>
+            <button data-feat="exec" data-s="บอร์ดบริหาร การตลาด MKT ลูกค้า" class="btn-outline nav-g-money" onclick="requirePermPin('exec', function(){ openExecBoard(); })"><i class="ti ti-presentation-analytics ui-ti" aria-hidden="true"></i><span class="ui-emo">📈</span> บอร์ดบริหาร / การตลาด</button>
             <button data-v="dashboard" data-s="แดชบอร์ด" class="btn-outline nav-g-money" onclick="toggleView('dashboard')"><i class="ti ti-chart-bar ui-ti" aria-hidden="true"></i><span class="ui-emo">📊</span> แดชบอร์ด</button>
             <button data-s="เงินทอน" class="btn-outline nav-g-money" onclick="openCashDrawerModal()"><i class="ti ti-cash ui-ti" aria-hidden="true"></i><span class="ui-emo">💵</span> จัดการเงินทอน</button>
             <button data-s="รายจ่าย" class="btn-outline nav-g-money"
                 onclick="openExpenseModal()"><i class="ti ti-wallet ui-ti" aria-hidden="true"></i><span class="ui-emo">💸</span> บันทึกรายจ่าย</button>
-            <button data-feat="payables" data-s="อนุมัติจ่าย" class="btn-outline nav-g-money" onclick="requireManagerPin(function(){ openPayablesModal(); })"><i class="ti ti-file-check ui-ti" aria-hidden="true"></i><span class="ui-emo">📝</span> อนุมัติจ่ายบิล</button>
-            <button data-s="Z-Report" class="btn-outline nav-g-money" onclick="requireManagerPin(function(){ openReportModal(); })"><i class="ti ti-report-money ui-ti" aria-hidden="true"></i><span class="ui-emo">🧮</span> Z-Reading</button>
+            <button data-feat="payables" data-s="อนุมัติจ่าย" class="btn-outline nav-g-money" onclick="requirePermPin('payables', function(){ openPayablesModal(); })"><i class="ti ti-file-check ui-ti" aria-hidden="true"></i><span class="ui-emo">📝</span> อนุมัติจ่ายบิล</button>
+            <button data-s="Z-Report" class="btn-outline nav-g-money" onclick="requirePermPin('zreport', function(){ openReportModal(); })"><i class="ti ti-report-money ui-ti" aria-hidden="true"></i><span class="ui-emo">🧮</span> Z-Reading</button>
             </div>
             
             <span class="nav-sep"></span>
             <div class="nav-group" data-title="พนักงาน">
-            <button data-s="จัดการพนักงาน" class="btn-outline nav-g-staff" onclick="requireManagerPin(function(staff){ openStaffManager(staff); })"><i class="ti ti-id-badge-2 ui-ti" aria-hidden="true"></i><span class="ui-emo">🪪</span> จัดการพนักงาน</button>
+            <button data-s="จัดการพนักงาน" class="btn-outline nav-g-staff" onclick="requirePermPin('staff', function(staff){ openStaffManager(staff); })"><i class="ti ti-id-badge-2 ui-ti" aria-hidden="true"></i><span class="ui-emo">🪪</span> จัดการพนักงาน</button>
             <button data-feat="attendance" data-s="ลงเวลา" class="btn-outline nav-g-staff" onclick="openClockModal()"><i class="ti ti-fingerprint ui-ti" aria-hidden="true"></i><span class="ui-emo">🕘</span> ลงเวลาเข้า-ออกงาน</button>
             <button data-feat="attendance" data-v="attendance" data-s="วันหยุด" class="btn-outline nav-g-staff" onclick="toggleView('attendance')"><i class="ti ti-calendar-user ui-ti" aria-hidden="true"></i><span class="ui-emo">🗓️</span> เข้างาน / วันหยุด / ขอลา</button>
             <button data-feat="turns" data-v="turns" data-s="รอบช่าง" class="btn-outline nav-g-staff" onclick="toggleView('turns')"><i class="ti ti-arrows-shuffle ui-ti" aria-hidden="true"></i><span class="ui-emo">🔄</span> รอบช่าง (คิวหมุนเวียน)</button>
@@ -3230,7 +3234,7 @@
                 <input type="text" id="set_lineReportGroupId" placeholder="ถ้าปล่อยว่าง ระบบจะส่งเข้ากลุ่มจองคิวด้านบน" style="margin-bottom:10px;">
                 
                 <div style="font-size:0.85rem; font-weight:bold; margin-bottom:10px; color:#F59E0B; margin-top:15px;"><i class="ti ti-target ui-ti" aria-hidden="true"></i><span class="ui-emo">🎯</span> เป้าหมายยอดขาย (โบนัสพนักงาน)</div>
-                <button type="button" class="dtg-set" style="width:100%; padding:10px; border-radius:8px; font-weight:600; cursor:pointer;" onclick="requireManagerPin(function(){ openSalesTarget(); })"><i class="ti ti-target-arrow ui-ti" aria-hidden="true"></i><span class="ui-emo">🎯</span> ตั้งเป้ายอดขายรายเดือน (3 สเต็ป + โบนัส)</button>
+                <button type="button" class="dtg-set" style="width:100%; padding:10px; border-radius:8px; font-weight:600; cursor:pointer;" onclick="requirePermPin('target', function(){ openSalesTarget(); })"><i class="ti ti-target-arrow ui-ti" aria-hidden="true"></i><span class="ui-emo">🎯</span> ตั้งเป้ายอดขายรายเดือน (3 สเต็ป + โบนัส)</button>
                 <div style="font-size:0.72rem; color:#64748B; margin-top:4px;">บันทึกลงแท็บ MonthlyTargets แยกแต่ละเดือน · ดูความคืบหน้าได้ที่หน้าแดชบอร์ด</div>
             </div>
 
@@ -3440,10 +3444,13 @@
                                 <div id="st_homeWrap" style="flex:0 0 140px; display:none;"><label class="svm-l" for="st_homeBranch">สาขาประจำ</label><select id="st_homeBranch"></select></div>
                                 <div style="flex:0 0 90px;"><label class="svm-l" for="st_pin">PIN 4 หลัก</label><input type="text" id="st_pin" maxlength="4" inputmode="numeric" placeholder="เช่น 2580" oninput="this.value=this.value.replace(/\D/g,'')"></div>
                             </div>
-                            <label class="svm-toggle"><div>สิทธิ์ผู้จัดการ (Manager)<small>เข้าเมนูผู้จัดการ ตั้งค่า อนุมัติจ่าย ฯลฯ ได้</small></div><span class="svm-sw"><input type="checkbox" id="st_role"><i></i></span></label>
+                            <label class="svm-toggle"><div>สิทธิ์ผู้จัดการ (Manager)<small>เข้าเมนูผู้จัดการ ตั้งค่า อนุมัติจ่าย ฯลฯ ได้</small></div><span class="svm-sw"><input type="checkbox" id="st_role" onchange="stmRolePerms()"><i></i></span></label>
                             <label class="svm-l" for="st_access">ระดับสิทธิ์การเข้าถึง</label>
                             <select id="st_access" onchange="stmAccessNote()"><option value="">พื้นฐาน (ไม่เห็นบอร์ดบริหาร)</option><option value="สูงสุด">สูงสุด (เทียบเท่า Admin)</option></select>
                             <div id="st_accessNote" class="stm-warn" style="display:none; margin-top:6px;"></div>
+                            <div class="stm-sec"><i class="ti ti-key ui-ti" aria-hidden="true"></i><span class="ui-emo">🔑</span> สิทธิ์การใช้งาน</div>
+                            <div id="st_permNote" style="font-size:0.72rem; color:#64748B; margin:-2px 0 6px;">ติ๊กเรื่องที่ให้ทำได้ · เปิดกะ ขาย ลงเวลา ขอวันลา และดูเงินเดือนตัวเอง ทุกคนทำได้อยู่แล้ว</div>
+                            <div id="st_perms" class="stm-perms"></div>
                             <div class="stm-sec"><i class="ti ti-cash ui-ti" aria-hidden="true"></i><span class="ui-emo">💰</span> เงินเดือน &amp; ค่าคอม</div>
                             <label class="svm-l" for="st_salary">เงินเดือนพื้นฐาน</label>
                             <div class="svm-price"><input type="number" id="st_salary" min="0" placeholder="0 = ไม่มีเงินเดือน"></div>
@@ -3810,7 +3817,7 @@
                 </select><input type="date" id="dashDate" onchange="loadDashboard()"><input type="month" id="dashMonth"
                     style="display:none;" onchange="loadDashboard()"><button class="btn-primary"
                     onclick="loadDashboard()">อัปเดต</button><button class="dtg-set"
-                    onclick="requireManagerPin(function(){ openSalesTarget(); })"><i class="ti ti-target-arrow ui-ti" aria-hidden="true"></i><span class="ui-emo">🎯</span> ตั้งเป้า</button><button class="btn-outline"
+                    onclick="requirePermPin('target', function(){ openSalesTarget(); })"><i class="ti ti-target-arrow ui-ti" aria-hidden="true"></i><span class="ui-emo">🎯</span> ตั้งเป้า</button><button class="btn-outline"
                     onclick="toggleView('pos')">กลับหน้าหลัก</button></div>
         </div>
         <div id="dashLoading" style="text-align:center;"><div class="kl-box"><div class="kl-wrap"><div class="kl-ring"></div><svg class="kl-hg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="klGb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14B8A6"/><stop offset="1" stop-color="#6366F1"/></linearGradient><linearGradient id="klSb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs><path class="kl-top" d="M21 14 H43 C43 22 34 27 32 31 C30 27 21 22 21 14 Z" fill="url(#klSb)"/><path class="kl-bot" d="M20 51 C21 44 28 41 32 38 C36 41 43 44 44 51 Z" fill="url(#klSb)"/><line class="kl-str" x1="32" y1="31" x2="32" y2="51" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><path d="M18 11 C18 24 30 28 30 32 C30 36 18 40 18 53 H46 C46 40 34 36 34 32 C34 28 46 24 46 11 Z" fill="rgba(255,255,255,.25)" stroke="url(#klGb)" stroke-width="2.4" stroke-linejoin="round"/><rect x="13" y="6" width="38" height="5" rx="2.5" fill="url(#klGb)"/><rect x="13" y="53" width="38" height="5" rx="2.5" fill="url(#klGb)"/></svg></div><div class="kl-txt">กำลังโหลด...</div></div></div>
@@ -4444,6 +4451,18 @@ function requireTopPin(callback) {
     document.getElementById('pinModal').style.display = 'block';
 }
 
+// 🔑 ต้องมีสิทธิ์เฉพาะเรื่อง (ตั้งที่ จัดการพนักงาน > สิทธิ์การใช้งาน · ตรวจซ้ำที่เซิร์ฟเวอร์)
+const PERM_LBL = { cancel: 'ยกเลิกบิล', services: 'จัดการบริการ', promo: 'โปรโมชั่น', coupon: 'คูปอง', staff: 'จัดการพนักงาน', leave: 'อนุมัติวันลา / วันหยุดร้าน', payroll: 'ดูเงินเดือนทุกคน', target: 'ตั้งเป้ายอดขาย', payables: 'อนุมัติจ่าย', report: 'รายงานการเงิน', zreport: 'Z-Report', exec: 'บอร์ดบริหาร' };
+function requirePermPin(perm, callback) {
+    pinCheckMode = 'perm:' + perm;
+    currentPinCallback = callback;
+    enteredPin = "";
+    updatePinDisplay();
+    document.getElementById('pinModalTitle').innerText = 'ต้องมีสิทธิ์: ' + (PERM_LBL[perm] || perm);
+    document.getElementById('pinModalSubtitle').innerText = 'กรุณากรอก PIN ของผู้ที่มีสิทธิ์';
+    document.getElementById('pinModal').style.display = 'block';
+}
+
 function requireStaffPin(callback) {
     pinCheckMode = 'staff';
     currentPinCallback = callback;
@@ -4510,8 +4529,10 @@ function checkPin() {
         pinChecking = false;
         sub.innerText = oldSub;
         res = safeParse(res) || {};
-        if (!res.ok)
+        if (!res.ok) {
+            if (res.msg) alert(res.msg); // PIN ถูกแต่ไม่มีสิทธิ์เรื่องนี้
             return shakePin();
+        }
         lastVerifiedPin = pin;
         let cb = currentPinCallback;
         closePinModal();
@@ -5146,7 +5167,7 @@ function addShopHoliday() {
     if (end < start) return alert('วันสิ้นสุดต้องไม่ก่อนวันเริ่ม');
     if (!reason) return alert('ใส่ชื่อวันหยุด เช่น ปีใหม่ หรือ สงกรานต์');
     if (!confirm('ตั้งร้านหยุด "' + reason + '" ' + (start === end ? start : start + ' ถึง ' + end) + '?\nหน้าจองคิวจะปิดรับจองวันนั้น')) return;
-    requireManagerPin(function () {
+    requirePermPin('leave', function () {
         const by = document.querySelector('#ui-cashier b');
         google.script.run.withSuccessHandler(function (s) {
             const r = safeParse(s) || {};
@@ -5182,7 +5203,7 @@ function submitManagerLeave() {
     const name = shop ? '' : ATT_NAMES[+v];
     if (!shop && !name) return alert('เลือกพนักงาน');
     if (shop && !confirm('ตั้งร้านหยุด ' + (start === end ? start : start + ' ถึง ' + end) + '?\nหน้าจองคิวจะปิดรับจองวันนั้น')) return;
-    requireManagerPin(function () {
+    requirePermPin('leave', function () {
         const by = document.querySelector('#ui-cashier b');
         google.script.run.withSuccessHandler(function (s) {
             const r = safeParse(s) || {};
@@ -5197,7 +5218,7 @@ function submitManagerLeave() {
 function decideLeave(id, action) {
     const label = { approve: 'อนุมัติ', reject: 'ไม่อนุมัติ', cancel: 'ยกเลิก' }[action];
     if (action === 'cancel' && !confirm('ยกเลิกวันลา/วันหยุดนี้?')) return;
-    requireManagerPin(function () {
+    requirePermPin('leave', function () {
         const by = document.querySelector('#ui-cashier b');
         google.script.run.withSuccessHandler(function (s) {
             const r = safeParse(s) || {};
@@ -5401,7 +5422,7 @@ function toggleDashInput() {
     document.getElementById('dashDate').style.display = t === 'daily' ? 'inline-block' : 'none';
     document.getElementById('dashMonth').style.display = t === 'monthly' ? 'inline-block' : 'none';
     if (t === 'monthly') {
-        requireManagerPin(function () {
+        requirePermPin('report', function () {
             loadDashboard();
         });
     }
@@ -6463,7 +6484,7 @@ function saveNewMember() {
 // 🔐 ยกเลิกบิลต้องใช้ PIN ผู้จัดการ (เซิร์ฟเวอร์ตรวจซ้ำอีกชั้น)
 let cancelPin = '';
 function openCancelModal() {
-    requireManagerPin(function () {
+    requirePermPin('cancel', function () {
         cancelPin = lastVerifiedPin;
         document.getElementById('cancelOrderId').value = '';
         document.getElementById('cancelModal').style.display = 'block';
@@ -7090,6 +7111,7 @@ function loadStaffAdmin(selectName) {
         stmBranches = r.branches || [];
         stmHas = r.has || [];
         stmViewerTop = !!r.viewerTop;
+        stmPermList = r.permList || []; stmPermMgr = r.permMgr || []; stmPermBasic = r.permBasic || [];
         // ซ่อนช่องที่ชีตร้านนี้ไม่มีคอลัมน์ (ตำแหน่ง/สถานะ/รูป ระบบสร้างคอลัมน์ให้เอง)
         document.querySelectorAll('#stmPane_info [data-f]').forEach(el => { el.style.display = stmHas.indexOf(el.getAttribute('data-f')) >= 0 ? '' : 'none'; });
         document.getElementById('st_nType').innerHTML = stmNoteTypes.map(t => '<option>' + calEsc(t) + '</option>').join('');
@@ -7103,7 +7125,39 @@ function loadStaffAdmin(selectName) {
 }
 // ระดับสิทธิ์: ผู้จัดการพื้นฐานให้สิทธิ์สูงสุด/แก้ไขคนที่มีสิทธิ์สูงสุดไม่ได้ (เซิร์ฟเวอร์ตรวจซ้ำ)
 let stmViewerTop = false;
+let stmPermList = [], stmPermMgr = [], stmPermBasic = [];
+// 🔑 ช่องติ๊กสิทธิ์ (เรียงตามหมวด) · keys = สิทธิ์ที่ติ๊กไว้
+function stmPermFill(keys) {
+    const box = document.getElementById('st_perms');
+    let html = '', grp = '';
+    stmPermList.forEach(p => {
+        if (p[2] !== grp) { grp = p[2]; html += '<div class="pg">' + calEsc(grp) + '</div>'; }
+        html += '<label><input type="checkbox" data-k="' + calEsc(p[0]) + '"' + (keys.indexOf(p[0]) >= 0 ? ' checked' : '') + '><span>' + calEsc(p[1]) + '</span></label>';
+    });
+    box.innerHTML = html;
+    stmPermLock();
+}
+function stmPermVal() {
+    const on = [...document.querySelectorAll('#st_perms input[data-k]')].filter(el => el.checked).map(el => el.getAttribute('data-k'));
+    return stmPermList.map(p => p[0]).filter(k => on.indexOf(k) >= 0).join(',') || '-';
+}
+// สิทธิ์สูงสุด = ได้ทุกเรื่องอยู่แล้ว · บอร์ดบริหารให้ได้เฉพาะผู้มีสิทธิ์สูงสุด
+function stmPermLock() {
+    const x = stmCur, top = document.getElementById('st_access').value === 'สูงสุด', lockRow = !stmViewerTop && x && x.top;
+    document.querySelectorAll('#st_perms input[data-k]').forEach(el => {
+        el.disabled = top || lockRow || (el.getAttribute('data-k') === 'exec' && !stmViewerTop);
+    });
+    document.getElementById('st_permNote').innerText = top ? 'สิทธิ์สูงสุดใช้ได้ทุกเรื่อง ไม่ต้องติ๊ก'
+        : 'ติ๊กเรื่องที่ให้ทำได้ · เปิดกะ ขาย ลงเวลา ขอวันลา และดูเงินเดือนตัวเอง ทุกคนทำได้อยู่แล้ว';
+}
+// เปิด/ปิดสวิตช์ผู้จัดการ → ติ๊กให้ครบตามตำแหน่ง (แก้ทีละช่องต่อได้)
+function stmRolePerms() {
+    const want = document.getElementById('st_role').checked ? stmPermMgr : stmPermBasic;
+    const keepExec = [...document.querySelectorAll('#st_perms input[data-k="exec"]')].some(el => el.checked);
+    stmPermFill(want.concat(keepExec ? ['exec'] : []));
+}
 function stmAccessNote() {
+    stmPermLock();
     const x = stmCur, sel = document.getElementById('st_access'), note = document.getElementById('st_accessNote'), btn = document.getElementById('st_saveBtn');
     const lockRow = !stmViewerTop && x && x.top;
     sel.disabled = !stmViewerTop;
@@ -7192,7 +7246,7 @@ function stmFormVals() {
         name: (v('st_prefix') + ' ' + v('st_nm')).trim(), position: v('st_position'), pin: v('st_pin'),
         role: document.getElementById('st_role').checked ? 'Manager' : '', salary: v('st_salary'),
         late: v('st_late'), start: v('st_start'), probation: v('st_probation'), welfare: v('st_welfare'),
-        score: v('st_score'), bonus: v('st_bonus'), adjust: v('st_adjust'), posNote: v('st_posNote'), status: v('st_status'), advLimit: v('st_advLimit'), access: v('st_access'),
+        score: v('st_score'), bonus: v('st_bonus'), adjust: v('st_adjust'), posNote: v('st_posNote'), status: v('st_status'), advLimit: v('st_advLimit'), access: v('st_access'), perms: stmPermVal(),
         bank: v('st_bank'), account: v('st_account'), payMethod: v('st_payMethod'), homeBranch: v('st_homeBranch')
     };
     const a = v('st_in'), b = v('st_out');
@@ -7229,6 +7283,7 @@ function editStaff(row, keepTab) {
     set('st_pin', x ? x.pin : '');
     document.getElementById('st_role').checked = !!(x && STM_MGR_RE.test(x.role));
     set('st_access', x && x.top ? 'สูงสุด' : '');
+    stmPermFill(x ? (x.permsEff || []) : stmPermBasic.slice());
     set('st_salary', x ? String(x.salary).replace(/[^0-9.]/g, '') : '');
     set('st_late', x ? String(x.late).replace(/[^0-9.]/g, '') : '');
     const sh = stmShift(x ? x.shift : '');
@@ -8730,7 +8785,7 @@ function openPayrollModal(staffInfo) {
     if (!mI.value)
         mI.value = `${now.getFullYear()}-${mm}`;
     // ถ้าเป็น Manager ดูได้ทุกคน ถ้าเป็น Staff ล็อกดูเฉพาะตัวเอง
-    if (currentPayrollStaff && currentPayrollStaff.role.toLowerCase() !== 'manager') {
+    if (currentPayrollStaff && !psSeeAll()) {
         document.getElementById('payrollStaffFilter').value = currentPayrollStaff.name;
         document.getElementById('payrollStaffFilter').disabled = true;
     }
@@ -8759,7 +8814,7 @@ function loadPayrollData() {
         }
         if (keepSel && [...fs.options].some(o => o.value === keepSel)) fs.value = keepSel;
         if (document.getElementById('staffRecordModal').style.display === 'block') srRefreshInfo();
-        if (currentPayrollStaff && currentPayrollStaff.role.toLowerCase() !== 'manager') {
+        if (currentPayrollStaff && !psSeeAll()) {
             fs.value = currentPayrollStaff.name;
             fs.disabled = true;
         }
@@ -8773,7 +8828,9 @@ function loadPayrollData() {
 const PS_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 function psMoney(n) { return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function psIsPaidOut(type) { return /^จ่ายเงินเดือน/.test(String(type || '')); } // จ่ายให้แล้วระหว่างเดือน (ไม่ใช่รายการหัก)
-function psIsManager() { return !currentPayrollStaff || String(currentPayrollStaff.role || '').toLowerCase() === 'manager'; }
+// ดูเงินเดือนทุกคน: ตามสิทธิ์ "ดูเงินเดือนทุกคน" (PIN เก่าที่ไม่มีรายการสิทธิ์ = ตามตำแหน่ง Manager)
+function psSeeAll() { const s = currentPayrollStaff; if (!s) return true; return Array.isArray(s.perms) ? s.perms.indexOf('payroll') >= 0 : String(s.role || '').toLowerCase() === 'manager'; }
+function psIsManager() { return psSeeAll(); }
 function psMonthInfo() {
     const v = document.getElementById('payrollMonth').value; // yyyy-mm
     if (!/^\d{4}-\d{2}$/.test(v)) return null;
@@ -10483,7 +10540,7 @@ function openChangePinModal() {
             fs.innerHTML += `<option value="${s.name}">${s.name}</option>`;
         });
     }
-    if (currentPayrollStaff && currentPayrollStaff.role.toLowerCase() !== 'manager') {
+    if (currentPayrollStaff && !psSeeAll()) {
         fs.value = currentPayrollStaff.name;
         fs.disabled = true;
     }
